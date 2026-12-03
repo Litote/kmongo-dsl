@@ -28,6 +28,21 @@ jobs:
       release_created: ${{ steps.release-please.outputs.release_created }}
       tag_name: ${{ steps.release-please.outputs.tag_name }}
     steps:
+      # the history and the tags, to find the pull request that changed the MongoDB driver version since the release
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'push'
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      # The kmongo-dsl version follows the MongoDB driver version: after an upgrade of the driver to a new minor
+      # version, adds a Release-As footer to the pull request of the upgrade, read by release-please below
+      - name: Follow the MongoDB driver version
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/release-as-driver-version.sh
+
       - uses: Litote/ci/.github/actions/release-please@de40fbf39509c6fa5816a9f2a5991af658aacc66 # v0.16.0
         id: release-please
         if: github.event_name == 'push'

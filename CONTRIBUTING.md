@@ -110,11 +110,17 @@ Releases are made by [release-please](https://github.com/googleapis/release-plea
 
 1. the commits merged into `main` update a release PR (CHANGELOG, version in `gradle.properties` and `maven-sample/pom.xml`)
 2. merging the release PR creates the tag and the GitHub release, then publishes the artifacts on Maven Central
-3. release-please then opens a snapshot PR (`x.y.z+1-SNAPSHOT`): merge it to resume the snapshot publication
+3. release-please then opens a snapshot PR (`x.y.z+1-SNAPSHOT`): the `release-snapshot-auto-merge` workflow approves
+   it and merges it once the required checks pass, which resumes the snapshot publication
+
+Merging the release PR stays a decision of a maintainer: it publishes the artifacts.
 
 Each release bumps the patch version (`"versioning": "always-bump-patch"`, whatever the commit types). After an
-upgrade of the MongoDB driver to a new minor version, set the next version with `"release-as": "<driver version>"`
-in `release-please-config.json` (and remove it after the release).
+upgrade of the MongoDB driver to a new minor version, the next release takes the driver version (`5.15.0` after the
+driver `5.15`): before release-please, `tools/release-as-driver-version.sh` adds to the pull request of the upgrade
+a `BEGIN_COMMIT_OVERRIDE` section with a `Release-As: <major>.<minor>.0` footer, which release-please reads in place of
+its commit message. Nothing is left to remove after the release. To set another version, add
+`"release-as": "<version>"` to `release-please-config.json` (and remove it after the release).
 
 The documentation pages write the kmongo-dsl version as `{{ kmongo_dsl_version }}`: the MkDocs hook
 `tools/mkdocs_hooks.py` replaces it by the last released version, read from `.release-please-manifest.json`
@@ -132,13 +138,17 @@ The `main` snapshots are published on Maven Central by the CI. Never publish man
 | `GRADLE_ENCRYPTION_KEY` | Gradle configuration cache encryption (ci, docs, release) |
 | `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD` | snapshot, release |
 | `SIGNING_IN_MEMORY_KEY`, `SIGNING_IN_MEMORY_KEY_ID`, `SIGNING_IN_MEMORY_KEY_PASSWORD` | snapshot, release |
-| `RELEASE_PLEASE_APP_ID`, `RELEASE_PLEASE_APP_PRIVATE_KEY` | release-please, dependabot-gradle-verification, dependabot-auto-merge |
+| `RELEASE_PLEASE_APP_ID`, `RELEASE_PLEASE_APP_PRIVATE_KEY` | release-please, release-snapshot-auto-merge, dependabot-gradle-verification, dependabot-auto-merge |
 
 release-please uses a GitHub App (Contents and Pull requests: read & write, installed on the repository): the events
 created with the `GITHUB_TOKEN` do not trigger the workflows. The documentation site is deployed on GitHub Pages
 (Settings > Pages > source "GitHub Actions").
 
-`dependabot-auto-merge` needs the "Allow auto-merge" repository setting and a ruleset on `main` with required status
+`release-snapshot-auto-merge` approves the snapshot PR with the `GITHUB_TOKEN` (the App can not approve the pull
+requests it opens): it needs the "Allow GitHub Actions to create and approve pull requests" setting (Settings >
+Actions > General > Workflow permissions).
+
+`dependabot-auto-merge` and `release-snapshot-auto-merge` need the "Allow auto-merge" repository setting and a ruleset on `main` with required status
 checks: without them, a pull request is merged without waiting for the CI. A check of a reusable workflow is named
 `<caller job> / <called job>`:
 
@@ -157,7 +167,8 @@ pinned by SHA and updated by Dependabot.
 |---|---|---|
 | `ci.yml` | pull request, push on `main` | PR title, full check (MongoDB 8.2, JDK 17), Maven sample, migration tooling, SonarCloud, snapshot publication; tests with MongoDB 5.0/6.0/7.0 and JDK 21/25 |
 | `docs.yml` | pull request, push on `main` (docs & sources) | builds the documentation site (`mkdocs build --strict`), deploys it from `main` |
-| `release-please.yml` | push on `main`, manual | release PR, then release & Maven Central publication |
+| `release-please.yml` | push on `main`, manual | next version after a MongoDB driver upgrade, release PR, then release & Maven Central publication |
+| `release-snapshot-auto-merge.yml` | release-please snapshot pull request | approves the snapshot PR and enables squash auto-merge |
 | `dependabot-gradle-verification.yml` | Dependabot pull requests | regenerates `gradle/verification-metadata.xml` and the backward compatible ABI dumps |
 | `dependabot-auto-merge.yml` | Dependabot pull request opened or reopened | approves the minor and patch Gradle updates and enables squash auto-merge |
 | `zizmor.yml` | pull request, push on `main` | GitHub Actions security analysis |

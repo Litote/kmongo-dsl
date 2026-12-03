@@ -1,0 +1,54 @@
+name: Snapshot auto-merge
+
+# After a release, release-please opens a pull request that sets the next -SNAPSHOT version: it is approved and merged
+# once the required checks pass, which resumes the snapshot publication of main. The release pull requests are never
+# merged here: a release publishes the artifacts on Maven Central and stays a decision of a maintainer.
+#
+# release-please adds the labels after opening the pull request: the labeled event comes after opened.
+on:
+  pull_request:
+    branches: [ main ]
+    types: [ opened, reopened, labeled ]
+
+permissions: {}
+
+jobs:
+  auto-merge:
+    name: Enable auto-merge
+    # The author of the pull request, not github.actor, the branch of release-please in this repository, its snapshot
+    # label, and a -SNAPSHOT version in the title: a release pull request does not match
+    if: >-
+      github.event.pull_request.user.login == 'litote-release-please-bot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'release-please--branches--main' &&
+      contains(github.event.pull_request.labels.*.name, 'autorelease: snapshot') &&
+      endsWith(github.event.pull_request.title, '-SNAPSHOT')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      # the approval is made with GITHUB_TOKEN: the App can not approve the pull requests it opens
+      pull-requests: write
+
+    steps:
+      # A GitHub App token rather than GITHUB_TOKEN for the merge: a merge made with GITHUB_TOKEN does not trigger the
+      # push workflows of main (CI, SNAPSHOT publication, release-please)
+      - uses: Litote/ci/.github/actions/app-token@de40fbf39509c6fa5816a9f2a5991af658aacc66 # v0.16.0
+        id: app-token
+        with:
+          app-id: ${{ secrets.RELEASE_PLEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_PLEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Approve
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr review --approve "$PR_URL"
+
+      # The merge happens only once the required checks of the ruleset pass on the pull request head
+      - name: Enable auto-merge
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr merge --auto --squash "$PR_URL"
