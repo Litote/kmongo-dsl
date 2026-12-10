@@ -1,5 +1,24 @@
 # Changelog
 
+## [5.15.0](https://github.com/Litote/kmongo-dsl/compare/v5.14.1...v5.15.0) (2026-12-10)
+
+
+### Bug Fixes
+
+* **deps:** bump jackson to 3.3.0 and keep the Locale map key format ([#35](https://github.com/Litote/kmongo-dsl/issues/35)) ([fd59e5b](https://github.com/Litote/kmongo-dsl/commit/fd59e5b81717eabbb763d805c8e90ac20b8bdd43))
+* **deps:** bump ksp to 2.3.14 and update the ABI dump ([#41](https://github.com/Litote/kmongo-dsl/issues/41)) ([67f71d3](https://github.com/Litote/kmongo-dsl/commit/67f71d350495e9df83c68d667318a06bd1792563))
+
+
+### Documentation
+
+* recommend the coroutine flavor and the serialization mapping in the quick start ([#27](https://github.com/Litote/kmongo-dsl/issues/27)) ([a3174fe](https://github.com/Litote/kmongo-dsl/commit/a3174fe54d4ea2652eddc63357299966d75e07d7))
+* use kotlinx.serialization in the README and multi-dollar interpolation for mongo shell queries ([#28](https://github.com/Litote/kmongo-dsl/issues/28)) ([a4ad2da](https://github.com/Litote/kmongo-dsl/commit/a4ad2da4a05b6520f96a5c807245d67868d135d7))
+
+
+### Build System
+
+* **deps:** bump org.mongodb:mongodb-driver-bom from 5.14.0 to 5.15.0 ([#44](https://github.com/Litote/kmongo-dsl/issues/44)) ([b8c79b8](https://github.com/Litote/kmongo-dsl/commit/b8c79b8c0fed7620f5c833d0255abb0e5326ae9f))
+
 ## [5.14.1](https://github.com/Litote/kmongo-dsl/compare/v5.14.0...v5.14.1) (2026-11-17)
 
 
