@@ -17,6 +17,9 @@
 package org.litote.kmongo.property
 
 import org.litote.kmongo.path
+import kotlin.reflect.ExperimentalCompanionExtensions
+import kotlin.reflect.KClass
+import kotlin.reflect.KDeclarationContainer
 import kotlin.reflect.KParameter
 import kotlin.reflect.KProperty1
 import kotlin.reflect.KType
@@ -70,6 +73,13 @@ public open class KPropertyPath<T, R>(
     override fun get(receiver: T): R = notImplemented()
     override fun getDelegate(receiver: T): Any? = notImplemented()
 
+    // Members added to KCallable by Kotlin 2.5: implemented without the Kotlin 2.5 API (the API version is 2.4),
+    // so that the paths compile with Kotlin 2.5 (subclasses generated in the user code included).
+    override val container: KDeclarationContainer? get() = null
+
+    @OptIn(ExperimentalCompanionExtensions::class)
+    override val companionExtensionClass: KClass<*>? get() = null
+
     public companion object {
 
         private fun notImplemented(): Nothing = error("not implemented")
@@ -94,6 +104,10 @@ public open class KPropertyPath<T, R>(
             override fun get(receiver: T): R = notImplemented()
             override fun getDelegate(receiver: T): Any? = notImplemented()
             override fun invoke(p1: T): R = notImplemented()
+            override val container: KDeclarationContainer? get() = null
+
+            @OptIn(ExperimentalCompanionExtensions::class)
+            override val companionExtensionClass: KClass<*>? get() = null
         }
 
         /**
