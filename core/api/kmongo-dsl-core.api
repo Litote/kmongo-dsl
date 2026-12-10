@@ -566,6 +566,8 @@ public class org/litote/kmongo/property/KPropertyPath : kotlin/reflect/KProperty
 	public fun callBy (Ljava/util/Map;)Ljava/lang/Object;
 	public fun get (Ljava/lang/Object;)Ljava/lang/Object;
 	public fun getAnnotations ()Ljava/util/List;
+	public fun getCompanionExtensionClass ()Lkotlin/reflect/KClass;
+	public fun getContainer ()Lkotlin/reflect/KDeclarationContainer;
 	public fun getDelegate (Ljava/lang/Object;)Ljava/lang/Object;
 	public synthetic fun getGetter ()Lkotlin/reflect/KProperty$Getter;
 	public fun getGetter ()Lkotlin/reflect/KProperty1$Getter;
