@@ -27,6 +27,7 @@ import org.litote.kmongo.path
 import java.math.BigDecimal
 import java.util.Locale
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 /**
  *
@@ -92,6 +93,17 @@ class KPropertyPathTest {
     fun `test array index property`() {
         val p = Friend::allGifts.colProperty
         assertEquals("allGifts.1.amount", (p.memberWithAdditionalPath("1") / Gift::amount).path())
+    }
+
+    @Test
+    fun `KCallable members added by Kotlin 2_5 are implemented`() {
+        val path = Friend::allGifts.colProperty
+        val custom = KPropertyPath.customProperty<Iterable<Gift>?, Any>(path, "custom")
+        // called through the JVM methods: the Kotlin 2.5 API is not available with the 2.4 API version
+        for (property in listOf(path, custom)) {
+            assertNull(property.javaClass.getMethod("getContainer").invoke(property))
+            assertNull(property.javaClass.getMethod("getCompanionExtensionClass").invoke(property))
+        }
     }
 
 }
