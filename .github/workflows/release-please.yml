@@ -43,7 +43,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: tools/release-as-driver-version.sh
 
-      - uses: Litote/ci/.github/actions/release-please@93600443ca489438cb0659e97f07d7e05fc5cea0 # v0.18.0
+      - uses: Litote/ci/.github/actions/release-please@fc92e5dd8d7e62c6eb0b2010884b69f61c555a3e # v0.19.0
         id: release-please
         if: github.event_name == 'push'
         with:
@@ -65,7 +65,7 @@ jobs:
           fetch-depth: 0
           ref: refs/tags/${{ needs.release-please.outputs.tag_name || inputs.tag }}
 
-      - uses: Litote/ci/.github/actions/setup-gradle@93600443ca489438cb0659e97f07d7e05fc5cea0 # v0.18.0
+      - uses: Litote/ci/.github/actions/setup-gradle@fc92e5dd8d7e62c6eb0b2010884b69f61c555a3e # v0.19.0
         with:
           java-version: '17'
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
@@ -74,11 +74,11 @@ jobs:
         run: ./gradlew build dokkaGenerate
 
       # Fails if the quality gate is not OK, so nothing is published
-      - uses: Litote/ci/.github/actions/sonar-gradle@93600443ca489438cb0659e97f07d7e05fc5cea0 # v0.18.0
+      - uses: Litote/ci/.github/actions/sonar-gradle@fc92e5dd8d7e62c6eb0b2010884b69f61c555a3e # v0.19.0
         with:
           sonar-token: ${{ secrets.SONAR_TOKEN }}
 
-      - uses: Litote/ci/.github/actions/maven-central-publish@93600443ca489438cb0659e97f07d7e05fc5cea0 # v0.18.0
+      - uses: Litote/ci/.github/actions/maven-central-publish@fc92e5dd8d7e62c6eb0b2010884b69f61c555a3e # v0.19.0
         with:
           maven-central-username: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
           maven-central-password: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}

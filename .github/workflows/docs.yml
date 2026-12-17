@@ -57,13 +57,13 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: Litote/ci/.github/actions/setup-gradle@93600443ca489438cb0659e97f07d7e05fc5cea0 # v0.18.0
+      - uses: Litote/ci/.github/actions/setup-gradle@fc92e5dd8d7e62c6eb0b2010884b69f61c555a3e # v0.19.0
         with:
           java-version: '17'
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
       # MkDocs Material, pinned with hashes in the action (tools/install-docs.sh installs the same versions locally)
-      - uses: Litote/ci/.github/actions/setup-mkdocs@93600443ca489438cb0659e97f07d7e05fc5cea0 # v0.18.0
+      - uses: Litote/ci/.github/actions/setup-mkdocs@fc92e5dd8d7e62c6eb0b2010884b69f61c555a3e # v0.19.0
 
       - name: Build the site
         run: tools/build-docs.sh
