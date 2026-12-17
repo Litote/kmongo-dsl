@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.17.0](https://github.com/Litote/kmongo-dsl/compare/v5.15.0...v5.17.0) (2026-12-17)
+
+
+### Build System
+
+* **deps:** bump org.mongodb:mongodb-driver-bom from 5.15.0 to 5.17.0 ([#56](https://github.com/Litote/kmongo-dsl/issues/56)) ([f733337](https://github.com/Litote/kmongo-dsl/commit/f733337d36284736334acf7dc31ccf1492a8fe14))
+
 ## [5.15.0](https://github.com/Litote/kmongo-dsl/compare/v5.14.1...v5.15.0) (2026-12-10)
 
 
