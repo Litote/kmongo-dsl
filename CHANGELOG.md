@@ -1,38 +1,45 @@
 # Changelog
 
+## [5.17.0](https://github.com/Litote/kmongo-dsl/compare/v5.15.0...v5.17.0) (2026-12-24)
+
+
+### Build System
+
+* **deps:** bump org.mongodb:mongodb-driver-bom from 5.15.0 to 5.17.0 ([#56](https://github.com/Litote/kmongo-dsl/pull/56)) ([f733337](https://github.com/Litote/kmongo-dsl/commit/f733337d36284736334acf7dc31ccf1492a8fe14))
+
 ## [5.15.0](https://github.com/Litote/kmongo-dsl/compare/v5.14.1...v5.15.0) (2026-12-10)
 
 
 ### Bug Fixes
 
-* **deps:** bump jackson to 3.3.0 and keep the Locale map key format ([#35](https://github.com/Litote/kmongo-dsl/issues/35)) ([fd59e5b](https://github.com/Litote/kmongo-dsl/commit/fd59e5b81717eabbb763d805c8e90ac20b8bdd43))
-* **deps:** bump ksp to 2.3.14 and update the ABI dump ([#41](https://github.com/Litote/kmongo-dsl/issues/41)) ([67f71d3](https://github.com/Litote/kmongo-dsl/commit/67f71d350495e9df83c68d667318a06bd1792563))
+* **deps:** bump jackson to 3.3.0 and keep the Locale map key format ([#35](https://github.com/Litote/kmongo-dsl/pull/35)) ([fd59e5b](https://github.com/Litote/kmongo-dsl/commit/fd59e5b81717eabbb763d805c8e90ac20b8bdd43))
+* **deps:** bump ksp to 2.3.14 and update the ABI dump ([#41](https://github.com/Litote/kmongo-dsl/pull/41)) ([67f71d3](https://github.com/Litote/kmongo-dsl/commit/67f71d350495e9df83c68d667318a06bd1792563))
 
 
 ### Documentation
 
-* recommend the coroutine flavor and the serialization mapping in the quick start ([#27](https://github.com/Litote/kmongo-dsl/issues/27)) ([a3174fe](https://github.com/Litote/kmongo-dsl/commit/a3174fe54d4ea2652eddc63357299966d75e07d7))
-* use kotlinx.serialization in the README and multi-dollar interpolation for mongo shell queries ([#28](https://github.com/Litote/kmongo-dsl/issues/28)) ([a4ad2da](https://github.com/Litote/kmongo-dsl/commit/a4ad2da4a05b6520f96a5c807245d67868d135d7))
+* recommend the coroutine flavor and the serialization mapping in the quick start ([#27](https://github.com/Litote/kmongo-dsl/pull/27)) ([a3174fe](https://github.com/Litote/kmongo-dsl/commit/a3174fe54d4ea2652eddc63357299966d75e07d7))
+* use kotlinx.serialization in the README and multi-dollar interpolation for mongo shell queries ([#28](https://github.com/Litote/kmongo-dsl/pull/28)) ([a4ad2da](https://github.com/Litote/kmongo-dsl/commit/a4ad2da4a05b6520f96a5c807245d67868d135d7))
 
 
 ### Build System
 
-* **deps:** bump org.mongodb:mongodb-driver-bom from 5.14.0 to 5.15.0 ([#44](https://github.com/Litote/kmongo-dsl/issues/44)) ([b8c79b8](https://github.com/Litote/kmongo-dsl/commit/b8c79b8c0fed7620f5c833d0255abb0e5326ae9f))
+* **deps:** bump org.mongodb:mongodb-driver-bom from 5.14.0 to 5.15.0 ([#44](https://github.com/Litote/kmongo-dsl/pull/44)) ([b8c79b8](https://github.com/Litote/kmongo-dsl/commit/b8c79b8c0fed7620f5c833d0255abb0e5326ae9f))
 
 ## [5.14.1](https://github.com/Litote/kmongo-dsl/compare/v5.14.0...v5.14.1) (2026-11-17)
 
 
 ### Bug Fixes
 
-* **jackson-mapping:** remove the id written by a custom serializer in filterIdToBson ([#24](https://github.com/Litote/kmongo-dsl/issues/24)) ([809c4f9](https://github.com/Litote/kmongo-dsl/commit/809c4f92bbb8bbc0164a6cff30b30eb28c5617b2))
+* **jackson-mapping:** remove the id written by a custom serializer in filterIdToBson ([#24](https://github.com/Litote/kmongo-dsl/pull/24)) ([809c4f9](https://github.com/Litote/kmongo-dsl/commit/809c4f92bbb8bbc0164a6cff30b30eb28c5617b2))
 
 
 ### Documentation
 
-* add the KDoc and SonarCloud badges to the README ([#17](https://github.com/Litote/kmongo-dsl/issues/17)) ([d3ebd3d](https://github.com/Litote/kmongo-dsl/commit/d3ebd3dea5a42806161bfad318332477b6c9ed5c))
-* document the Decimal128 format change in the migration guide ([#11](https://github.com/Litote/kmongo-dsl/issues/11)) ([ebb0ac7](https://github.com/Litote/kmongo-dsl/commit/ebb0ac7a7dd471fca5fd82e314bc577c2a933703))
-* move the documentation site to kmongo-dsl.litote.org ([#16](https://github.com/Litote/kmongo-dsl/issues/16)) ([76a5f7c](https://github.com/Litote/kmongo-dsl/commit/76a5f7c484708d670b8667b6b71c8e4185493df6))
-* polish the README and the documentation before the announcement ([#25](https://github.com/Litote/kmongo-dsl/issues/25)) ([6d5b9a2](https://github.com/Litote/kmongo-dsl/commit/6d5b9a28d4389df4cd7e9fc72cd66ec029f29fc6))
+* add the KDoc and SonarCloud badges to the README ([#17](https://github.com/Litote/kmongo-dsl/pull/17)) ([d3ebd3d](https://github.com/Litote/kmongo-dsl/commit/d3ebd3dea5a42806161bfad318332477b6c9ed5c))
+* document the Decimal128 format change in the migration guide ([#11](https://github.com/Litote/kmongo-dsl/pull/11)) ([ebb0ac7](https://github.com/Litote/kmongo-dsl/commit/ebb0ac7a7dd471fca5fd82e314bc577c2a933703))
+* move the documentation site to kmongo-dsl.litote.org ([#16](https://github.com/Litote/kmongo-dsl/pull/16)) ([76a5f7c](https://github.com/Litote/kmongo-dsl/commit/76a5f7c484708d670b8667b6b71c8e4185493df6))
+* polish the README and the documentation before the announcement ([#25](https://github.com/Litote/kmongo-dsl/pull/25)) ([6d5b9a2](https://github.com/Litote/kmongo-dsl/commit/6d5b9a28d4389df4cd7e9fc72cd66ec029f29fc6))
 
 ## 5.14.0 (2026-11-05)
 
