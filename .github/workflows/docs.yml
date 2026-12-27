@@ -52,24 +52,27 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    outputs:
+      artifact-name: ${{ steps.upload.outputs.artifact-name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: Litote/ci/.github/actions/setup-gradle@fc92e5dd8d7e62c6eb0b2010884b69f61c555a3e # v0.19.0
+      - uses: Litote/ci/.github/actions/setup-gradle@f8f35c64a31c39e7532fffd61a662f5c8a178687 # v0.21.0
         with:
           java-version: '17'
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
       # MkDocs Material, pinned with hashes in the action (tools/install-docs.sh installs the same versions locally)
-      - uses: Litote/ci/.github/actions/setup-mkdocs@fc92e5dd8d7e62c6eb0b2010884b69f61c555a3e # v0.19.0
+      - uses: Litote/ci/.github/actions/setup-mkdocs@f8f35c64a31c39e7532fffd61a662f5c8a178687 # v0.21.0
 
       - name: Build the site
         run: tools/build-docs.sh
 
-      - if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      - id: upload
+        if: github.event_name != 'pull_request'
+        uses: Litote/ci/.github/actions/upload-pages@f8f35c64a31c39e7532fffd61a662f5c8a178687 # v0.21.0
         with:
           path: build/site
 
@@ -87,4 +90,6 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: Litote/ci/.github/actions/deploy-pages@4cae2ca2907ce8e974d75a580e0fba35481ec0ee # v0.20.0
+        uses: Litote/ci/.github/actions/deploy-pages@f8f35c64a31c39e7532fffd61a662f5c8a178687 # v0.21.0
+        with:
+          artifact-name: ${{ needs.build.outputs.artifact-name }}
