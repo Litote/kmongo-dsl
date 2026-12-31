@@ -104,9 +104,10 @@ internal class JacksonCodec<T : Any>(
                 LocalDateTime::class,
                 LocalTime::class,
                 OffsetTime::class
-            ) + KotlinxDatetimeLoader.loadKotlinxDateTime({
+            ) + KotlinxDatetimeLoader.loadKotlinxInstant({
+                setOf<Any>(KTXInstant::class)
+            }, { setOf<Any>() }) + KotlinxDatetimeLoader.loadKotlinxDateTime({
                 setOf(
-                    KTXInstant::class,
                     KTXLocalDate::class,
                     KTXLocalDateTime::class,
                     KTXLocalTime::class

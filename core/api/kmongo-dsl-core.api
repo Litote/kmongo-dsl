@@ -686,6 +686,7 @@ public final class org/litote/kmongo/util/KMongoUtil {
 public final class org/litote/kmongo/util/KotlinxDatetimeLoader {
 	public static final field INSTANCE Lorg/litote/kmongo/util/KotlinxDatetimeLoader;
 	public final fun loadKotlinxDateTime (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
+	public final fun loadKotlinxInstant (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
 }
 
 public final class org/litote/kmongo/util/ObjectMappingConfiguration {

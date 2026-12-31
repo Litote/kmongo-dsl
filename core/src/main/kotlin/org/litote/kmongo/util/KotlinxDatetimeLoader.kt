@@ -18,25 +18,34 @@ package org.litote.kmongo.util
 
 public object KotlinxDatetimeLoader {
 
-    /**
-     * Call Class.forName multiple times can cause severe perf issue
-     * if dependency kotlinx doesn't exist in project implement KMongo.
-     * So the class is looked up only once (thread-safe).
-     */
-    private val isExistInClassLoader: Boolean by lazy {
+    // Calling Class.forName multiple times can cause severe performance issues if the class does not exist:
+    // each class is looked up only once (thread-safe).
+    private val isDatetimeAvailable: Boolean by lazy { isClassAvailable("kotlinx.datetime.LocalDate") }
+    private val isInstantAvailable: Boolean by lazy { isClassAvailable("kotlinx.datetime.Instant") }
+
+    private fun isClassAvailable(className: String): Boolean =
         try {
-            Class.forName("kotlinx.datetime.Instant")
+            Class.forName(className)
             true
         } catch (e: ClassNotFoundException) {
             false
         } catch (e: LinkageError) {
             false
         }
-    }
 
     /**
      * Returns [loadSerializersAndDeserializers] if kotlinx-datetime is available, [empty] otherwise.
+     *
+     * `kotlinx.datetime.Instant` may be missing: use [loadKotlinxInstant] for this class.
      */
     public fun <T> loadKotlinxDateTime(loadSerializersAndDeserializers: () -> T, empty: () -> T): T =
-        if (isExistInClassLoader) loadSerializersAndDeserializers() else empty()
+        if (isDatetimeAvailable) loadSerializersAndDeserializers() else empty()
+
+    /**
+     * Returns [loadSerializersAndDeserializers] if `kotlinx.datetime.Instant` is available, [empty] otherwise.
+     *
+     * Since kotlinx-datetime 0.7, only the artifacts with the `-0.6.x-compat` version suffix contain this class.
+     */
+    public fun <T> loadKotlinxInstant(loadSerializersAndDeserializers: () -> T, empty: () -> T): T =
+        if (isInstantAvailable) loadSerializersAndDeserializers() else empty()
 }
