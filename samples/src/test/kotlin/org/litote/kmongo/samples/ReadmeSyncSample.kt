@@ -28,7 +28,7 @@ data class ReadmeAddress(val city: String)
 data class ReadmeSyncHero(val name: String, val age: Int, val address: ReadmeAddress)
 
 /**
- * The "Quick look" code snippets of the README (sync flavor, Jackson mapping).
+ * Sync flavor samples (Jackson mapping): the KMongo DSL extensions, and the same queries with the driver alone.
  */
 @Tag("jackson")
 class ReadmeSyncSample {
