@@ -14,8 +14,8 @@
 [![Apache2 license](https://img.shields.io/badge/license-Apache%20License%202.0-blue.svg?style=flat)](https://www.apache.org/licenses/LICENSE-2.0)
 
 **KMongo DSL** is a Kotlin glue on top of the **official MongoDB Kotlin drivers**
-([sync](https://www.mongodb.com/docs/languages/kotlin/kotlin-sync-driver/current/) and
-[coroutine](https://www.mongodb.com/docs/drivers/kotlin/coroutine/current/)).
+[coroutine](https://www.mongodb.com/docs/drivers/kotlin/coroutine/current/) and
+[sync](https://www.mongodb.com/docs/languages/kotlin/kotlin-sync-driver/current/).
 
 It brings features that the official drivers do not provide:
 
@@ -24,7 +24,6 @@ It brings features that the official drivers do not provide:
 - collection helpers: `findOneById`, `save`, `updateOne(entity)`, typed `projection`, `ensureIndex`...
 - default collection names: `database.getCollection<Jedi>()`
 - `Id<T>` typed ids
-- Jackson and kotlinx.serialization object mappings
 - generated property paths (KSP or KAPT): `Friend_.Coordinate.lat`
 - change streams that survive the errors: `col.watchIndefinitely()`
 
@@ -34,12 +33,13 @@ KMongo DSL adds extension functions in the KMongo packages (`org.litote.kmongo`,
 ## Quick look
 
 ```kotlin
-import org.litote.kmongo.* // the KMongo DSL extensions
+import org.litote.kmongo.*           // the type-safe query DSL
+import org.litote.kmongo.coroutine.* // the coroutine extensions
 
 @Serializable
 data class Jedi(val name: String, val age: Int)
 
-val client = KMongo.createClient() // the official com.mongodb.kotlin.client.MongoClient
+val client = KMongo.createClient() // the official com.mongodb.kotlin.client.coroutine.MongoClient
 val col = client.getDatabase("test").getCollection<Jedi>() // collection "jedi"
 
 col.insertOne(Jedi("Luke Skywalker", 19)) // official driver method
@@ -49,7 +49,7 @@ col.insertOne("{name:'Yoda',age:896}")    // KMongo DSL extension function
 val yoda: Jedi? = col.findOne("{name: {\$regex: 'Yo.*'}}")
 
 // type-safe query style is recommended for complex apps ->
-val luke = col.aggregate<Jedi>(
+val luke = col.aggregate<Jedi>( // an AggregateFlow, i.e. a Kotlin Flow
     match(Jedi::age lt yoda?.age),
     sample(1)
 ).firstOrNull()
@@ -64,20 +64,21 @@ plugins {
 
 dependencies {
     implementation(platform("org.litote.kmongo:kmongo-dsl-bom:<version>")) // latest: see the Maven Central badge
-    implementation("org.litote.kmongo:kmongo-dsl-sync-serialization")
+    implementation("org.litote.kmongo:kmongo-dsl-coroutine-serialization")
 }
 ```
 
-Coroutine flavor, Jackson mapping (no compiler plugin, no annotation), Maven: see the [Quick Start](https://kmongo-dsl.litote.org/quick-start/).
+Sync flavor, Jackson mapping (no compiler plugin, no annotation), Maven: see the [Quick Start](https://kmongo-dsl.litote.org/quick-start/).
 
 Requirements: JDK 17+, Kotlin 2.4+, MongoDB Kotlin driver 5.14+, MongoDB server 5.0+.
 
 ## Documentation
 
-**https://kmongo-dsl.litote.org/** (sources in [docs](docs), built with `tools/build-docs.sh`).
+**https://kmongo-dsl.litote.org/**
 
-Migrating from KMongo? Read the [migration guide](https://kmongo-dsl.litote.org/migration-kmongo-to-kmongo-dsl/)
-and run [`tools/kmongo-dsl-migration-check.sh`](tools/kmongo-dsl-migration-check.sh) on your project. Changes: [CHANGELOG](CHANGELOG.md).
+Changes: [CHANGELOG](CHANGELOG.md)
+
+Migrating from KMongo? Read the [migration guide](https://kmongo-dsl.litote.org/migration-kmongo-to-kmongo-dsl/) 
 
 ## Community
 
