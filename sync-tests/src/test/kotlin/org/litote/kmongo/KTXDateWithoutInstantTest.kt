@@ -26,7 +26,9 @@ import org.bson.BsonDocumentReader
 import org.bson.BsonDocumentWriter
 import org.bson.codecs.DecoderContext
 import org.bson.codecs.EncoderContext
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Tag
+import org.litote.kmongo.serialization.registerSerializer
 import org.litote.kmongo.service.ClassMappingType
 import org.litote.kmongo.util.KMongoUtil
 import java.io.File
@@ -63,6 +65,19 @@ class KTXDateWithoutInstantTest {
         }
     }
 
+    /** The way to keep the ISO strings, documented in the migration guide. */
+    class IsoStringsRoundTrip : Callable<List<String>> {
+
+        override fun call(): List<String> {
+            registerSerializer(LocalDateTime.serializer())
+            registerSerializer(LocalDate.serializer())
+            registerSerializer(LocalTime.serializer())
+            val filter = (LocalDates::date eq LocalDate(1969, 12, 31))
+                .toBsonDocument(BsonDocument::class.java, ClassMappingType.codecRegistry(KMongoUtil.defaultCodecRegistry))
+            return RoundTrip().call() + filter.toJson()
+        }
+    }
+
     private class WithoutInstantClassLoader : URLClassLoader(
         System.getProperty("java.class.path").split(File.pathSeparator).map { File(it).toURI().toURL() }.toTypedArray(),
         getPlatformClassLoader()
@@ -71,31 +86,41 @@ class KTXDateWithoutInstantTest {
             if (name in hiddenClasses) throw ClassNotFoundException(name) else super.findClass(name)
     }
 
-    @Test
-    fun `local dates are supported without the Instant class`() {
+    private fun callWithoutInstant(callable: Class<out Callable<*>>): Any? =
         WithoutInstantClassLoader().use { classLoader ->
             assertFailsWith<ClassNotFoundException> { classLoader.loadClass("kotlinx.datetime.Instant") }
 
             val thread = Thread.currentThread()
             val contextClassLoader = thread.contextClassLoader
             thread.contextClassLoader = classLoader // used by the ServiceLoader
-            val result = try {
-                (classLoader.loadClass(RoundTrip::class.java.name).getConstructor().newInstance() as Callable<*>).call()
+            try {
+                (classLoader.loadClass(callable.name).getConstructor().newInstance() as Callable<*>).call()
             } finally {
                 thread.contextClassLoader = contextClassLoader
             }
-
-            val json = """{"dateTime": {"${'$'}date": "2020-09-14T01:02:03Z"}, """ +
-                """"date": {"${'$'}date": {"${'$'}numberLong": "-86400000"}}, """ +
-                """"time": {"${'$'}date": "1970-01-01T04:05:06Z"}}"""
-            assertEquals<Any?>(
-                listOf(json, json, "LocalDates(dateTime=2020-09-14T01:02:03, date=1969-12-31, time=04:05:06)"),
-                result
-            )
         }
+
+    @Test
+    fun `local dates are supported without the Instant class`() {
+        val json = """{"dateTime": {"${'$'}date": "2020-09-14T01:02:03Z"}, """ +
+            """"date": {"${'$'}date": {"${'$'}numberLong": "-86400000"}}, """ +
+            """"time": {"${'$'}date": "1970-01-01T04:05:06Z"}}"""
+        assertEquals<Any?>(listOf(json, json, LOADED), callWithoutInstant(RoundTrip::class.java))
+    }
+
+    @Test
+    fun `local dates are stored as ISO strings with the kotlinx-datetime serializers`() {
+        assumeTrue(System.getProperty("org.litote.mongo.mapping.service").contains("Serialization"))
+
+        val json = """{"dateTime": "2020-09-14T01:02:03", "date": "1969-12-31", "time": "04:05:06"}"""
+        assertEquals<Any?>(
+            listOf(json, json, LOADED, """{"date": "1969-12-31"}"""),
+            callWithoutInstant(IsoStringsRoundTrip::class.java)
+        )
     }
 
     private companion object {
+        const val LOADED = "LocalDates(dateTime=2020-09-14T01:02:03, date=1969-12-31, time=04:05:06)"
         val hiddenClasses = setOf("kotlinx.datetime.Instant", "kotlinx.datetime.Clock")
     }
 }
