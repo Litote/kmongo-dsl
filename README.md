@@ -70,7 +70,7 @@ dependencies {
 
 Sync flavor, Jackson mapping (no compiler plugin, no annotation), Maven: see the [Quick Start](https://kmongo-dsl.litote.org/quick-start/).
 
-Requirements: JDK 17+, Kotlin 2.4+, MongoDB Kotlin driver 5.14+, MongoDB server 5.0+.
+Requirements: JDK 17+, Kotlin 2.4+, MongoDB Kotlin driver 5.17+, MongoDB server 5.0+.
 
 ## Documentation
 
