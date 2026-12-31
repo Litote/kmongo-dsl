@@ -172,6 +172,7 @@ internal class ExtendedJsonModule : SimpleModule() {
             OffsetDateTimeExtendedJsonSerializer.epochMillis(temporal.atDate(LocalDate.ofEpochDay(0)))
     }
 
+    @Suppress("DEPRECATION_ERROR") // kotlinx.datetime.Instant is still supported
     object KTXInstantExtendedJsonSerializer : TemporalExtendedJsonSerializer<KTXInstant>() {
 
         override fun epochMillis(temporal: KTXInstant): Long = temporal.toEpochMilliseconds()
@@ -269,6 +270,7 @@ internal class ExtendedJsonModule : SimpleModule() {
         addSerializer(OffsetTime::class.java, OffsetTimeExtendedJsonSerializer)
 
         KotlinxDatetimeLoader.loadKotlinxDateTime({
+            @Suppress("DEPRECATION_ERROR") // kotlinx.datetime.Instant is still supported
             addSerializer(KTXInstant::class.java, KTXInstantExtendedJsonSerializer)
             addSerializer(KTXLocalDate::class.java, KTXLocalDateExtendedJsonSerializer)
             addSerializer(KTXLocalDateTime::class.java, KTXLocalDateTimeExtendedJsonSerializer)

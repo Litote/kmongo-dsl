@@ -235,6 +235,7 @@ public object LocaleSerializer : KSerializer<Locale> {
 }
 
 //@Serializer(forClass = KTXInstant::class)
+@Suppress("DEPRECATION_ERROR") // kotlinx.datetime.Instant is still supported
 public object KTXInstantSerializer : TemporalExtendedJsonSerializer<KTXInstant>() {
 
     override fun epochMillis(temporal: KTXInstant): Long = temporal.toEpochMilliseconds()
@@ -257,7 +258,7 @@ public object KTXLocalDateSerializer : TemporalExtendedJsonSerializer<KTXLocalDa
         KTXInstantSerializer2.epochMillis(temporal.atStartOfDayIn(KTXTimeZone.UTC))
 
     override fun instantiate(date: Long): KTXLocalDate =
-        KTXInstantSerializer.instantiate(date).toLocalDateTime(KTXTimeZone.UTC).date
+        KTXInstantSerializer2.instantiate(date).toLocalDateTime(KTXTimeZone.UTC).date
 }
 
 //@Serializer(forClass = KTXLocalDateTime::class)
@@ -267,7 +268,7 @@ public object KTXLocalDateTimeSerializer : TemporalExtendedJsonSerializer<KTXLoc
         KTXInstantSerializer2.epochMillis(temporal.toInstant(KTXTimeZone.UTC))
 
     override fun instantiate(date: Long): KTXLocalDateTime =
-        KTXInstantSerializer.instantiate(date).toLocalDateTime(KTXTimeZone.UTC)
+        KTXInstantSerializer2.instantiate(date).toLocalDateTime(KTXTimeZone.UTC)
 }
 
 //@Serializer(forClass = KTXLocalTime::class)
@@ -277,7 +278,7 @@ public object KTXLocalTimeSerializer : TemporalExtendedJsonSerializer<KTXLocalTi
         KTXInstantSerializer2.epochMillis(temporal.atDate(KTXLocalDate.fromEpochDays(0)).toInstant(KTXTimeZone.UTC))
 
     override fun instantiate(date: Long): KTXLocalTime =
-        KTXInstantSerializer.instantiate(date).toLocalDateTime(KTXTimeZone.UTC).time
+        KTXInstantSerializer2.instantiate(date).toLocalDateTime(KTXTimeZone.UTC).time
 }
 
 //@Serializer(forClass = KProperty::class)
