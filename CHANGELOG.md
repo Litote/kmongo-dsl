@@ -1,5 +1,33 @@
 # Changelog
 
+## [5.17.0](https://github.com/Litote/kmongo-dsl/compare/v5.15.0...v5.17.0) (2026-12-31)
+
+
+### ⚠ BREAKING CHANGES
+
+* `kotlin.time.Instant` is now stored as a BSON date (in milliseconds) instead of an ISO string (kotlinx.serialization) or an object (Jackson). The previous formats are still read, but the queries now use dates and do not match them. With kotlinx.serialization, `@Contextual` is mandatory on these properties: without it, they are still stored as strings and the queries silently find nothing. To keep the ISO strings, call `registerSerializer(Instant.serializer())` at startup: see the [migration guide](https://kmongo-dsl.litote.org/migration-kmongo-to-kmongo-dsl/#kotlintimeinstant).
+* with the kotlinx.serialization mapping and a kotlinx-datetime 0.7+ version without the `-0.6.x-compat` suffix, `LocalDate`, `LocalDateTime` and `LocalTime` are now stored as BSON dates instead of ISO strings if the property is annotated with `@Contextual`. The stored strings are still read, but the queries now use dates and do not match them. Without `@Contextual`, the property is still stored as a string and the queries silently find nothing: add the annotation, or keep the ISO strings. To keep the ISO strings, call `registerSerializer(LocalDate.serializer())`, `registerSerializer(LocalDateTime.serializer())` and `registerSerializer(LocalTime.serializer())` at startup: see the [migration guide](https://kmongo-dsl.litote.org/migration-kmongo-to-kmongo-dsl/#kotlinx-datetime-local-dates-stored-as-iso-strings).
+
+### Features
+
+* store kotlin.time.Instant as a BSON date ([#73](https://github.com/Litote/kmongo-dsl/issues/73)) ([9227a40](https://github.com/Litote/kmongo-dsl/commit/9227a409ed3fe146dfdf3651cefd23f02c0fd491))
+
+
+### Bug Fixes
+
+* support the kotlinx-datetime versions without the Instant class ([#71](https://github.com/Litote/kmongo-dsl/issues/71)) ([7f9c24d](https://github.com/Litote/kmongo-dsl/commit/7f9c24d5ac965c41fe06557cf6f5f558c49ca031))
+
+
+### Documentation
+
+* explain that `@Contextual` is mandatory on the kotlinx-datetime properties ([#72](https://github.com/Litote/kmongo-dsl/issues/72)) ([27bcd8d](https://github.com/Litote/kmongo-dsl/commit/27bcd8d33ae64ecba99362f19bebdb58cc0e7202))
+* simplify the README and use the coroutine flavor in its example ([#69](https://github.com/Litote/kmongo-dsl/issues/69)) ([e6865c0](https://github.com/Litote/kmongo-dsl/commit/e6865c039273d1859fdd325c902e171193c501ab))
+
+
+### Build System
+
+* **deps:** bump org.mongodb:mongodb-driver-bom from 5.15.0 to 5.17.0 ([#56](https://github.com/Litote/kmongo-dsl/issues/56)) ([f733337](https://github.com/Litote/kmongo-dsl/commit/f733337d36284736334acf7dc31ccf1492a8fe14))
+
 ## [5.15.0](https://github.com/Litote/kmongo-dsl/compare/v5.14.1...v5.15.0) (2026-12-10)
 
 
