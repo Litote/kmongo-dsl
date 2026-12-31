@@ -16,6 +16,9 @@
 
 package org.litote.kmongo.serialization
 
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
@@ -53,6 +56,13 @@ class SerializersFormatTest {
 
     @Serializable
     data class DateValue(@Serializable(with = DateSerializer::class) val v: Date)
+
+    @Serializable
+    data class KTXLocalDatesValue(
+        @Serializable(with = KTXLocalDateTimeSerializer::class) val dateTime: LocalDateTime,
+        @Serializable(with = KTXLocalDateSerializer::class) val date: LocalDate,
+        @Serializable(with = KTXLocalTimeSerializer::class) val time: LocalTime
+    )
 
     @Serializable
     data class IdValue(@Serializable(with = IdBsonSerializer::class) val v: Id<String>)
@@ -125,6 +135,18 @@ class SerializersFormatTest {
     fun `a date is read from a string and rejects the other BSON types`() {
         assertEquals(Date(1000), decode<DateValue>("{v: '1000'}").v)
         assertFailsWith<SerializationException> { decode<DateValue>("{v: true}") }
+    }
+
+    @Test
+    fun `the kotlinx-datetime local dates are read from ISO strings`() {
+        // stored by the previous versions, with the kotlinx-datetime artifacts that do not contain the Instant class
+        val value = KTXLocalDatesValue(LocalDateTime(2020, 9, 14, 1, 2, 3, 4_000_000), LocalDate(1969, 12, 31), LocalTime(4, 5))
+        assertEquals(value, decode("{dateTime: '2020-09-14T01:02:03.004', date: '1969-12-31', time: '04:05'}"))
+        assertEquals(value, decode("{dateTime: '1600045323004', date: '-86400000', time: '14700000'}"))
+        assertEquals(value, decode(encode(value).toJson()))
+        assertFailsWith<SerializationException> {
+            decode<KTXLocalDatesValue>("{dateTime: '2020-09-14T01:02:03', date: 'a', time: '04:05'}")
+        }
     }
 
     @Test

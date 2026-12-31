@@ -114,6 +114,7 @@ public final class org/litote/kmongo/serialization/KTXLocalDateSerializer : org/
 	public fun epochMillis (Lkotlinx/datetime/LocalDate;)J
 	public synthetic fun instantiate (J)Ljava/lang/Object;
 	public fun instantiate (J)Lkotlinx/datetime/LocalDate;
+	public synthetic fun parse$org_litote_kmongo_kmongo_dsl_serialization_mapping (Ljava/lang/String;)Ljava/lang/Object;
 }
 
 public final class org/litote/kmongo/serialization/KTXLocalDateTimeSerializer : org/litote/kmongo/serialization/TemporalExtendedJsonSerializer {
@@ -122,6 +123,7 @@ public final class org/litote/kmongo/serialization/KTXLocalDateTimeSerializer : 
 	public fun epochMillis (Lkotlinx/datetime/LocalDateTime;)J
 	public synthetic fun instantiate (J)Ljava/lang/Object;
 	public fun instantiate (J)Lkotlinx/datetime/LocalDateTime;
+	public synthetic fun parse$org_litote_kmongo_kmongo_dsl_serialization_mapping (Ljava/lang/String;)Ljava/lang/Object;
 }
 
 public final class org/litote/kmongo/serialization/KTXLocalTimeSerializer : org/litote/kmongo/serialization/TemporalExtendedJsonSerializer {
@@ -130,6 +132,7 @@ public final class org/litote/kmongo/serialization/KTXLocalTimeSerializer : org/
 	public fun epochMillis (Lkotlinx/datetime/LocalTime;)J
 	public synthetic fun instantiate (J)Ljava/lang/Object;
 	public fun instantiate (J)Lkotlinx/datetime/LocalTime;
+	public synthetic fun parse$org_litote_kmongo_kmongo_dsl_serialization_mapping (Ljava/lang/String;)Ljava/lang/Object;
 }
 
 public final class org/litote/kmongo/serialization/LocalDateSerializer : org/litote/kmongo/serialization/TemporalExtendedJsonSerializer {

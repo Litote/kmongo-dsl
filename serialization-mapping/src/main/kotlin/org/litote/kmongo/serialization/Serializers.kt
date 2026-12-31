@@ -63,6 +63,7 @@ import java.time.OffsetDateTime
 import java.time.OffsetTime
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
+import java.time.format.DateTimeParseException
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
@@ -95,6 +96,22 @@ public abstract class TemporalExtendedJsonSerializer<T> : KSerializer<T> {
 
     public abstract fun instantiate(date: Long): T
 
+    /**
+     * Reads a date stored as a string.
+     */
+    internal open fun parse(date: String): T = instantiate(date.toLong())
+
+    /**
+     * Reads a date stored as a string: a number of milliseconds, or an ISO-8601 value parsed by [parseIso].
+     */
+    internal fun parseMillisOrIso(date: String, parseIso: (String) -> T): T =
+        date.toLongOrNull()?.let { instantiate(it) }
+            ?: try {
+                parseIso(date)
+            } catch (e: DateTimeParseException) {
+                throw SerializationException("Invalid date: $date", e)
+            }
+
     override fun serialize(encoder: Encoder, value: T) {
         when (encoder) {
             is BsonEncoder -> encoder.encodeBsonValue(BsonDateTime(epochMillis(value)))
@@ -106,9 +123,11 @@ public abstract class TemporalExtendedJsonSerializer<T> : KSerializer<T> {
         return when (decoder) {
             is BsonDecoder -> {
                 val value = decoder.decodeBsonValue()
+                if (value.bsonType == BsonType.STRING) {
+                    return parse(value.asString().value)
+                }
                 instantiate(
                     when (value.bsonType) {
-                        BsonType.STRING -> value.asString().value.toLong()
                         BsonType.DATE_TIME -> value.asDateTime().value
                         BsonType.INT32 -> value.asInt32().value.toLong()
                         BsonType.INT64 -> value.asInt64().value
@@ -252,6 +271,7 @@ public object KTXInstantSerializer2 : TemporalExtendedJsonSerializer<kotlin.time
 }
 
 
+// The previous versions stored ISO strings with the kotlinx-datetime artifacts that do not contain the Instant class.
 // kotlinx-datetime is provided by the user: only its java.time converters are the same in all its versions
 //@Serializer(forClass = KTXLocalDate::class)
 public object KTXLocalDateSerializer : TemporalExtendedJsonSerializer<KTXLocalDate>() {
@@ -261,6 +281,9 @@ public object KTXLocalDateSerializer : TemporalExtendedJsonSerializer<KTXLocalDa
 
     override fun instantiate(date: Long): KTXLocalDate =
         LocalDateSerializer.instantiate(date).toKotlinLocalDate()
+
+    override fun parse(date: String): KTXLocalDate =
+        parseMillisOrIso(date) { LocalDate.parse(it).toKotlinLocalDate() }
 }
 
 //@Serializer(forClass = KTXLocalDateTime::class)
@@ -271,6 +294,9 @@ public object KTXLocalDateTimeSerializer : TemporalExtendedJsonSerializer<KTXLoc
 
     override fun instantiate(date: Long): KTXLocalDateTime =
         LocalDateTimeSerializer.instantiate(date).toKotlinLocalDateTime()
+
+    override fun parse(date: String): KTXLocalDateTime =
+        parseMillisOrIso(date) { LocalDateTime.parse(it).toKotlinLocalDateTime() }
 }
 
 //@Serializer(forClass = KTXLocalTime::class)
@@ -281,6 +307,9 @@ public object KTXLocalTimeSerializer : TemporalExtendedJsonSerializer<KTXLocalTi
 
     override fun instantiate(date: Long): KTXLocalTime =
         LocalTimeSerializer.instantiate(date).toKotlinLocalTime()
+
+    override fun parse(date: String): KTXLocalTime =
+        parseMillisOrIso(date) { LocalTime.parse(it).toKotlinLocalTime() }
 }
 
 //@Serializer(forClass = KProperty::class)
