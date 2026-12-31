@@ -227,12 +227,15 @@ KMongo DSL provides built-in support for these "Date" classes:
 - java.time.OffsetTime
 - java.time.Instant
 - java.time.ZoneId
+- kotlin.time.Instant
 - kotlinx.datetime.LocalDateTime, kotlinx.datetime.LocalDate and kotlinx.datetime.LocalTime, if kotlinx-datetime is in the classpath
 - kotlinx.datetime.Instant, with the kotlinx-datetime versions that contain this class (up to 0.6, or with the `-0.6.x-compat` suffix)
 
-> For **kotlinx.serialization** `@Contextual` is mandatory on the kotlinx-datetime properties, even if the code compiles
+> For **kotlinx.serialization** `@Contextual` is mandatory on the `kotlin.time.Instant` and kotlinx-datetime properties, even if the code compiles
 > without it: they would be stored as strings, and the queries, which use dates, would not find them.
 > See the [migration guide](migration-kmongo-to-kmongo-dsl.md#kotlinx-datetime-local-dates-stored-as-iso-strings).
+
+The dates are stored in milliseconds: the microseconds and nanoseconds are lost.
 
 Dates are always stored in Mongo in UTC. For `Calendar`, `ZonedDateTime`, `OffsetDateTime` and `OffsetTime`,
 whatever is the timezone of the saved date, you will get a UTC date when loading the date from Mongo.

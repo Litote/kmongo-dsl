@@ -19,10 +19,13 @@ package org.litote.kmongo.serialization
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
+import kotlinx.serialization.Contextual
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
+import org.bson.BsonDateTime
 import org.bson.BsonDecimal128
 import org.bson.BsonDocument
 import org.bson.BsonDocumentReader
@@ -63,6 +66,9 @@ class SerializersFormatTest {
         @Serializable(with = KTXLocalDateSerializer::class) val date: LocalDate,
         @Serializable(with = KTXLocalTimeSerializer::class) val time: LocalTime
     )
+
+    @Serializable
+    data class KotlinInstantValue(@Contextual val v: kotlin.time.Instant)
 
     @Serializable
     data class IdValue(@Serializable(with = IdBsonSerializer::class) val v: Id<String>)
@@ -146,6 +152,29 @@ class SerializersFormatTest {
         assertEquals(value, decode(encode(value).toJson()))
         assertFailsWith<SerializationException> {
             decode<KTXLocalDatesValue>("{dateTime: '2020-09-14T01:02:03', date: 'a', time: '04:05'}")
+        }
+    }
+
+    @Test
+    fun `a kotlin Instant is a date, and is read from an ISO string`() {
+        val value = KotlinInstantValue(kotlin.time.Instant.fromEpochMilliseconds(1500))
+        assertEquals(BsonDocument("v", BsonDateTime(1500)), encode(value))
+        assertEquals(value, decode("{v: '1970-01-01T00:00:01.500Z'}"))
+        assertEquals(value, decode("{v: '1500'}"))
+        assertFailsWith<SerializationException> { decode<KotlinInstantValue>("{v: 'a'}") }
+    }
+
+    @Test
+    fun `a kotlin Instant is an ISO string with the kotlinx serialization serializer`() {
+        // documented in the migration guide
+        registerSerializer(kotlin.time.Instant.serializer())
+        try {
+            val value = KotlinInstantValue(kotlin.time.Instant.fromEpochMilliseconds(1500))
+            assertEquals(BsonDocument.parse("{v: '1970-01-01T00:00:01.500Z'}"), encode(value))
+            assertEquals(value, decode(encode(value).toJson()))
+        } finally {
+            customSerializersMap.remove(kotlin.time.Instant::class)
+            checkBaseModule = true
         }
     }
 

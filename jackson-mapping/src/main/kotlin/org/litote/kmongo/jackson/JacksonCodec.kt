@@ -98,6 +98,7 @@ internal class JacksonCodec<T : Any>(
         private val dateTimeClasses =
             setOf(
                 Instant::class,
+                kotlin.time.Instant::class,
                 ZonedDateTime::class,
                 OffsetDateTime::class,
                 LocalDate::class,

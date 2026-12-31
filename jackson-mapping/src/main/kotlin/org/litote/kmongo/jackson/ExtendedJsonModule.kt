@@ -177,6 +177,11 @@ internal class ExtendedJsonModule : SimpleModule() {
         override fun epochMillis(temporal: KTXInstant): Long = temporal.toEpochMilliseconds()
     }
 
+    object KotlinInstantExtendedJsonSerializer : TemporalExtendedJsonSerializer<kotlin.time.Instant>() {
+
+        override fun epochMillis(temporal: kotlin.time.Instant): Long = temporal.toEpochMilliseconds()
+    }
+
     // kotlinx-datetime is provided by the user: only its java.time converters are the same in all its versions
     object KTXLocalDateExtendedJsonSerializer : TemporalExtendedJsonSerializer<KTXLocalDate>() {
 
@@ -257,6 +262,7 @@ internal class ExtendedJsonModule : SimpleModule() {
         addSerializer(Date::class.java, DateExtendedJsonSerializer)
         addSerializer(Calendar::class.java, CalendarExtendedJsonSerializer)
         addSerializer(Instant::class.java, InstantExtendedJsonSerializer)
+        addSerializer(kotlin.time.Instant::class.java, KotlinInstantExtendedJsonSerializer)
         addSerializer(ZonedDateTime::class.java, ZonedDateTimeExtendedJsonSerializer)
         addSerializer(OffsetDateTime::class.java, OffsetDateTimeExtendedJsonSerializer)
         addSerializer(LocalDate::class.java, LocalDateExtendedJsonSerializer)

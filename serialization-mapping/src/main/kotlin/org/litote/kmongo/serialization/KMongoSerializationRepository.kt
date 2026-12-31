@@ -119,6 +119,7 @@ internal object KMongoSerializationRepository {
         Calendar::class to CalendarSerializer,
         GregorianCalendar::class to CalendarSerializer,
         Instant::class to InstantSerializer,
+        kotlin.time.Instant::class to KTXInstantSerializer2,
         ZonedDateTime::class to ZonedDateTimeSerializer,
         OffsetDateTime::class to OffsetDateTimeSerializer,
         LocalDate::class to LocalDateSerializer,

@@ -331,6 +331,12 @@ internal class BsonModule(uuidRepresentation: UuidRepresentation? = null) : Simp
         override fun epochMillis(temporal: Instant): Long = InstantExtendedJsonSerializer.epochMillis(temporal)
     }
 
+    private object KotlinInstantBsonSerializer : TemporalBsonSerializer<kotlin.time.Instant>() {
+
+        override fun epochMillis(temporal: kotlin.time.Instant): Long =
+            ExtendedJsonModule.KotlinInstantExtendedJsonSerializer.epochMillis(temporal)
+    }
+
     private object LocalDateTimeBsonSerializer : TemporalBsonSerializer<LocalDateTime>() {
 
         override fun epochMillis(temporal: LocalDateTime): Long =
@@ -415,6 +421,23 @@ internal class BsonModule(uuidRepresentation: UuidRepresentation? = null) : Simp
     private object InstantBsonDeserializer : TemporalBsonDeserializer<Instant>() {
 
         override fun toObject(date: Date): Instant = date.toInstant()
+    }
+
+    private object KotlinInstantBsonDeserializer : TemporalBsonDeserializer<kotlin.time.Instant>() {
+
+        override fun deserialize(jp: JsonParser, ctxt: DeserializationContext): kotlin.time.Instant =
+            if (jp.currentToken() == JsonToken.START_OBJECT) {
+                // the previous versions stored the properties of the class
+                val tree = ctxt.readTree(jp)
+                kotlin.time.Instant.fromEpochSeconds(
+                    tree.required("epochSeconds").asLong(),
+                    tree.required("nanosecondsOfSecond").asInt()
+                )
+            } else {
+                super.deserialize(jp, ctxt)
+            }
+
+        override fun toObject(date: Date): kotlin.time.Instant = kotlin.time.Instant.fromEpochMilliseconds(date.time)
     }
 
     @Suppress("DEPRECATION_ERROR") // kotlinx.datetime.Instant is still supported
@@ -650,6 +673,7 @@ internal class BsonModule(uuidRepresentation: UuidRepresentation? = null) : Simp
         addKeyDeserializer(WrappedObjectId::class.java, IdKeyDeserializer())
 
         addSerializer(Instant::class.java, InstantBsonSerializer)
+        addSerializer(kotlin.time.Instant::class.java, KotlinInstantBsonSerializer)
         addSerializer(ZonedDateTime::class.java, ZonedDateTimeBsonSerializer)
         addSerializer(OffsetDateTime::class.java, OffsetDateTimeBsonSerializer)
         addSerializer(LocalDate::class.java, LocalDateBsonSerializer)
@@ -658,6 +682,7 @@ internal class BsonModule(uuidRepresentation: UuidRepresentation? = null) : Simp
         addSerializer(OffsetTime::class.java, OffsetTimeBsonSerializer)
         addSerializer(Calendar::class.java, CalendarBsonSerializer)
         addDeserializer(Instant::class.java, InstantBsonDeserializer)
+        addDeserializer(kotlin.time.Instant::class.java, KotlinInstantBsonDeserializer)
         addDeserializer(ZonedDateTime::class.java, ZonedDateTimeBsonDeserializer)
         addDeserializer(OffsetDateTime::class.java, OffsetDateTimeBsonDeserializer)
         addDeserializer(LocalDate::class.java, LocalDateBsonDeserializer)
