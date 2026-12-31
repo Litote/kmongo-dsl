@@ -22,9 +22,9 @@ import tools.jackson.core.JsonGenerator
 import tools.jackson.databind.ValueSerializer
 import tools.jackson.databind.SerializationContext
 import tools.jackson.databind.module.SimpleModule
-import kotlinx.datetime.atDate
-import kotlinx.datetime.atStartOfDayIn
-import kotlinx.datetime.toInstant
+import kotlinx.datetime.toJavaLocalDate
+import kotlinx.datetime.toJavaLocalDateTime
+import kotlinx.datetime.toJavaLocalTime
 import org.bson.BsonTimestamp
 import org.bson.types.Decimal128 as DriverDecimal128
 import org.bson.types.Binary
@@ -53,7 +53,6 @@ import kotlinx.datetime.Instant as KTXInstant
 import kotlinx.datetime.LocalDate as KTXLocalDate
 import kotlinx.datetime.LocalDateTime as KTXLocalDateTime
 import kotlinx.datetime.LocalTime as KTXLocalTime
-import kotlinx.datetime.TimeZone as KTXTimeZone
 
 internal class ExtendedJsonModule : SimpleModule() {
 
@@ -178,27 +177,23 @@ internal class ExtendedJsonModule : SimpleModule() {
         override fun epochMillis(temporal: KTXInstant): Long = temporal.toEpochMilliseconds()
     }
 
-    object KTXInstantExtendedJsonSerializer2 : TemporalExtendedJsonSerializer<kotlin.time.Instant>() {
-
-        override fun epochMillis(temporal: kotlin.time.Instant): Long = temporal.toEpochMilliseconds()
-    }
-
+    // kotlinx-datetime is provided by the user: only its java.time converters are the same in all its versions
     object KTXLocalDateExtendedJsonSerializer : TemporalExtendedJsonSerializer<KTXLocalDate>() {
 
         override fun epochMillis(temporal: KTXLocalDate): Long =
-            KTXInstantExtendedJsonSerializer2.epochMillis(temporal.atStartOfDayIn(KTXTimeZone.UTC))
+            LocalDateExtendedJsonSerializer.epochMillis(temporal.toJavaLocalDate())
     }
 
     object KTXLocalDateTimeExtendedJsonSerializer : TemporalExtendedJsonSerializer<KTXLocalDateTime>() {
 
         override fun epochMillis(temporal: KTXLocalDateTime): Long =
-            KTXInstantExtendedJsonSerializer2.epochMillis(temporal.toInstant(KTXTimeZone.UTC))
+            LocalDateTimeExtendedJsonSerializer.epochMillis(temporal.toJavaLocalDateTime())
     }
 
     object KTXLocalTimeExtendedJsonSerializer : TemporalExtendedJsonSerializer<KTXLocalTime>() {
 
         override fun epochMillis(temporal: KTXLocalTime): Long =
-            KTXInstantExtendedJsonSerializer2.epochMillis(temporal.atDate(KTXLocalDate.fromEpochDays(0)).toInstant(KTXTimeZone.UTC))
+            LocalTimeExtendedJsonSerializer.epochMillis(temporal.toJavaLocalTime())
     }
 
     object IdSerializer : ValueSerializer<Id<*>>() {

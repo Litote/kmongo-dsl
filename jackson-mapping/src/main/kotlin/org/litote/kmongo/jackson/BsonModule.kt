@@ -40,7 +40,9 @@ import de.undercouch.bson4jackson.BsonConstants
 import de.undercouch.bson4jackson.BsonGenerator
 import de.undercouch.bson4jackson.BsonParser
 import de.undercouch.bson4jackson.types.Decimal128
-import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.toKotlinLocalDate
+import kotlinx.datetime.toKotlinLocalDateTime
+import kotlinx.datetime.toKotlinLocalTime
 import org.bson.BsonBinarySubType
 import org.bson.BsonTimestamp
 import org.bson.UuidRepresentation
@@ -100,7 +102,6 @@ import kotlinx.datetime.Instant as KTXInstant
 import kotlinx.datetime.LocalDate as KTXLocalDate
 import kotlinx.datetime.LocalDateTime as KTXLocalDateTime
 import kotlinx.datetime.LocalTime as KTXLocalTime
-import kotlinx.datetime.TimeZone as KTXTimeZone
 
 internal class BsonModule(uuidRepresentation: UuidRepresentation? = null) : SimpleModule() {
 
@@ -422,19 +423,20 @@ internal class BsonModule(uuidRepresentation: UuidRepresentation? = null) : Simp
         override fun toObject(date: Date): KTXInstant = KTXInstant.fromEpochMilliseconds(date.toInstant().toEpochMilli())
     }
 
+    // kotlinx-datetime is provided by the user: only its java.time converters are the same in all its versions
     private object KTXLocalDateBsonDeserializer : TemporalBsonDeserializer<KTXLocalDate>() {
 
-        override fun toObject(date: Date): KTXLocalDate = kotlin.time.Instant.fromEpochMilliseconds(date.time).toLocalDateTime(KTXTimeZone.UTC).date
+        override fun toObject(date: Date): KTXLocalDate = LocalDateBsonDeserializer.toObject(date).toKotlinLocalDate()
     }
 
     private object KTXLocalDateTimeBsonDeserializer : TemporalBsonDeserializer<KTXLocalDateTime>() {
 
-        override fun toObject(date: Date): KTXLocalDateTime = kotlin.time.Instant.fromEpochMilliseconds(date.time).toLocalDateTime(KTXTimeZone.UTC)
+        override fun toObject(date: Date): KTXLocalDateTime = LocalDateTimeBsonDeserializer.toObject(date).toKotlinLocalDateTime()
     }
 
     private object KTXLocalTimeBsonDeserializer : TemporalBsonDeserializer<KTXLocalTime>() {
 
-        override fun toObject(date: Date): KTXLocalTime = kotlin.time.Instant.fromEpochMilliseconds(date.time).toLocalDateTime(KTXTimeZone.UTC).time
+        override fun toObject(date: Date): KTXLocalTime = LocalTimeBsonDeserializer.toObject(date).toKotlinLocalTime()
     }
 
     private object IdBsonSerializer : ValueSerializer<Id<*>>() {

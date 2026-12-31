@@ -18,10 +18,12 @@
 
 package org.litote.kmongo.serialization
 
-import kotlinx.datetime.atDate
-import kotlinx.datetime.atStartOfDayIn
-import kotlinx.datetime.toInstant
-import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.toJavaLocalDate
+import kotlinx.datetime.toJavaLocalDateTime
+import kotlinx.datetime.toJavaLocalTime
+import kotlinx.datetime.toKotlinLocalDate
+import kotlinx.datetime.toKotlinLocalDateTime
+import kotlinx.datetime.toKotlinLocalTime
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.builtins.serializer
@@ -74,7 +76,6 @@ import kotlinx.datetime.Instant as KTXInstant
 import kotlinx.datetime.LocalDate as KTXLocalDate
 import kotlinx.datetime.LocalDateTime as KTXLocalDateTime
 import kotlinx.datetime.LocalTime as KTXLocalTime
-import kotlinx.datetime.TimeZone as KTXTimeZone
 
 /**
  *
@@ -251,34 +252,35 @@ public object KTXInstantSerializer2 : TemporalExtendedJsonSerializer<kotlin.time
 }
 
 
+// kotlinx-datetime is provided by the user: only its java.time converters are the same in all its versions
 //@Serializer(forClass = KTXLocalDate::class)
 public object KTXLocalDateSerializer : TemporalExtendedJsonSerializer<KTXLocalDate>() {
 
     override fun epochMillis(temporal: KTXLocalDate): Long =
-        KTXInstantSerializer2.epochMillis(temporal.atStartOfDayIn(KTXTimeZone.UTC))
+        LocalDateSerializer.epochMillis(temporal.toJavaLocalDate())
 
     override fun instantiate(date: Long): KTXLocalDate =
-        KTXInstantSerializer2.instantiate(date).toLocalDateTime(KTXTimeZone.UTC).date
+        LocalDateSerializer.instantiate(date).toKotlinLocalDate()
 }
 
 //@Serializer(forClass = KTXLocalDateTime::class)
 public object KTXLocalDateTimeSerializer : TemporalExtendedJsonSerializer<KTXLocalDateTime>() {
 
     override fun epochMillis(temporal: KTXLocalDateTime): Long =
-        KTXInstantSerializer2.epochMillis(temporal.toInstant(KTXTimeZone.UTC))
+        LocalDateTimeSerializer.epochMillis(temporal.toJavaLocalDateTime())
 
     override fun instantiate(date: Long): KTXLocalDateTime =
-        KTXInstantSerializer2.instantiate(date).toLocalDateTime(KTXTimeZone.UTC)
+        LocalDateTimeSerializer.instantiate(date).toKotlinLocalDateTime()
 }
 
 //@Serializer(forClass = KTXLocalTime::class)
 public object KTXLocalTimeSerializer : TemporalExtendedJsonSerializer<KTXLocalTime>() {
 
     override fun epochMillis(temporal: KTXLocalTime): Long =
-        KTXInstantSerializer2.epochMillis(temporal.atDate(KTXLocalDate.fromEpochDays(0)).toInstant(KTXTimeZone.UTC))
+        LocalTimeSerializer.epochMillis(temporal.toJavaLocalTime())
 
     override fun instantiate(date: Long): KTXLocalTime =
-        KTXInstantSerializer2.instantiate(date).toLocalDateTime(KTXTimeZone.UTC).time
+        LocalTimeSerializer.instantiate(date).toKotlinLocalTime()
 }
 
 //@Serializer(forClass = KProperty::class)
