@@ -20,7 +20,7 @@ after a dependency update. This guide lists the changes you may have to make.
 |---------------------------|-----------------|
 | JDK                       | 17              |
 | Kotlin                    | 2.4             |
-| MongoDB Kotlin driver     | 5.14            |
+| MongoDB Kotlin driver     | 5.17            |
 | kotlinx.serialization     | 1.11            |
 | Jackson                   | 3.2 (Jackson mapping) |
 | MongoDB server            | 5.0 (the CI tests 5.0, 6.0, 7.0 and 8.2) |
@@ -334,10 +334,20 @@ The BSON format is kept compatible with the deprecated KMongo (same class discri
 
 #### kotlinx-datetime local dates stored as ISO strings
 
-The `LocalDate`, `LocalDateTime` and `LocalTime` classes of kotlinx-datetime are stored as BSON dates.
+The `LocalDate`, `LocalDateTime` and `LocalTime` classes of kotlinx-datetime are stored as BSON dates
+**if the property is annotated with `@Contextual`**.
 The previous versions stored them as ISO strings (`"2020-09-14"`) with the kotlinx-datetime 0.7+ artifacts
 that do not have the `-0.6.x-compat` version suffix. These strings are still read, but the queries now use dates:
 they do not match the documents that contain strings.
+
+> Without `@Contextual`, the kotlinx.serialization compiler plugin uses the kotlinx-datetime serializers: the property
+> is still stored as an ISO string, but the queries use dates and silently find nothing.
+> Annotate these properties, or keep the ISO strings as below.
+
+```kotlin
+@Serializable
+data class Event(@Contextual val day: LocalDate, val otherDays: List<@Contextual LocalDate>)
+```
 
 To keep the ISO strings (documents and queries), register the kotlinx-datetime serializers at startup,
 before using KMongo DSL:
