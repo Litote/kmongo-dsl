@@ -110,6 +110,8 @@ public abstract class TemporalExtendedJsonSerializer<T> : KSerializer<T> {
                 parseIso(date)
             } catch (e: DateTimeParseException) {
                 throw SerializationException("Invalid date: $date", e)
+            } catch (e: IllegalArgumentException) { // kotlin.time.Instant
+                throw SerializationException("Invalid date: $date", e)
             }
 
     override fun serialize(encoder: Encoder, value: T) {
@@ -263,11 +265,17 @@ public object KTXInstantSerializer : TemporalExtendedJsonSerializer<KTXInstant>(
     override fun instantiate(date: Long): KTXInstant = KTXInstant.fromEpochMilliseconds(date)
 }
 
+/**
+ * Stores a [kotlin.time.Instant] as a BSON date. The ISO strings stored by the previous versions are read.
+ */
 public object KTXInstantSerializer2 : TemporalExtendedJsonSerializer<kotlin.time.Instant>() {
 
     override fun epochMillis(temporal: kotlin.time.Instant): Long = temporal.toEpochMilliseconds()
 
     override fun instantiate(date: Long): kotlin.time.Instant = kotlin.time.Instant.fromEpochMilliseconds(date)
+
+    override fun parse(date: String): kotlin.time.Instant =
+        parseMillisOrIso(date) { kotlin.time.Instant.parse(it) }
 }
 
 

@@ -288,6 +288,26 @@ The code samples of the [KMongo documentation](https://litote.org/kmongo/) are c
 The base codec registry (`KMongoUtil.defaultCodecRegistry`) is the official driver default registry without the
 `bson-kotlin` / `bson-kotlinx` codecs and without the legacy `DBObject` codecs.
 
+### `kotlin.time.Instant`
+
+`kotlin.time.Instant` is stored as a BSON date, like `kotlinx.datetime.Instant` and `java.time.Instant`: the documents
+stored with these classes can be read when a property is migrated to `kotlin.time.Instant`.
+
+The previous versions stored it as an ISO string (kotlinx.serialization) or as an
+`{epochSeconds, nanosecondsOfSecond}` object (Jackson). These formats are still read, but the queries now use dates:
+they do not match the documents that contain them. The dates are stored in milliseconds: the nanoseconds are lost.
+
+With kotlinx.serialization, `@Contextual` is mandatory (`@Contextual val date: Instant`). Without it, the property is still
+stored as an ISO string, and the queries silently find nothing. To keep the ISO strings (documents and queries), register the
+kotlinx.serialization serializer at startup, before using KMongo DSL:
+
+```kotlin
+import kotlinx.serialization.builtins.serializer
+import org.litote.kmongo.serialization.registerSerializer
+
+registerSerializer(Instant.serializer())
+```
+
 ### Jackson (`kmongo-dsl-jackson-mapping`)
 
 KMongo DSL uses **Jackson 3** (`tools.jackson` packages), with the Jackson 2 settings: the BSON documents do not change.

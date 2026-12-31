@@ -106,6 +106,7 @@ public final class org/litote/kmongo/serialization/KTXInstantSerializer2 : org/l
 	public fun epochMillis (Lkotlin/time/Instant;)J
 	public synthetic fun instantiate (J)Ljava/lang/Object;
 	public fun instantiate (J)Lkotlin/time/Instant;
+	public synthetic fun parse$org_litote_kmongo_kmongo_dsl_serialization_mapping (Ljava/lang/String;)Ljava/lang/Object;
 }
 
 public final class org/litote/kmongo/serialization/KTXLocalDateSerializer : org/litote/kmongo/serialization/TemporalExtendedJsonSerializer {
