@@ -28,6 +28,7 @@ import kotlin.test.assertNotNull
 
 
 @Tag("JacksonMappingCategory") @Tag("SerializationMappingCategory")
+@Suppress("DEPRECATION_ERROR") // kotlinx.datetime.Instant is still supported
 class KTXDateTest : AllCategoriesKMongoBaseTest<KTXDateValue>() {
 
     @Serializable
@@ -44,7 +45,7 @@ class KTXDateTest : AllCategoriesKMongoBaseTest<KTXDateValue>() {
 
         constructor() : this(TimeZone.UTC)
 
-        constructor(offset: FixedOffsetTimeZone, instant: Instant = Instant.fromEpochMilliseconds(Clock.System.now().toEpochMilliseconds())) : this(
+        constructor(offset: FixedOffsetTimeZone, instant: Instant = Instant.fromEpochMilliseconds(kotlin.time.Clock.System.now().toEpochMilliseconds())) : this(
             instant.toLocalDateTime(offset),
             instant.toLocalDateTime(offset).date,
             instant.toLocalDateTime(offset).time,

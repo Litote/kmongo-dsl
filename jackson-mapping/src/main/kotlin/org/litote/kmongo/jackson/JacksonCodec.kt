@@ -94,6 +94,7 @@ internal class JacksonCodec<T : Any>(
 
         var jsonType: JsonType? = null
 
+        @Suppress("DEPRECATION_ERROR") // kotlinx.datetime.Instant is still supported
         private val dateTimeClasses =
             setOf(
                 Instant::class,

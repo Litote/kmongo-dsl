@@ -85,6 +85,7 @@ data class GoldenMaps(
 )
 
 @Serializable
+@Suppress("DEPRECATION_ERROR") // kotlinx.datetime.Instant is still supported
 data class GoldenTypes(
     @Contextual val _id: ObjectId,
     @Contextual val date: Date,
@@ -151,6 +152,7 @@ data class GoldenDrawing(val _id: String, val shapes: List<GoldenShape>, val mai
  *
  * @param serialization true for the kotlinx.serialization mapping, false for the Jackson mapping
  */
+@Suppress("DEPRECATION_ERROR") // kotlinx.datetime.Instant is still supported
 fun goldenSamples(serialization: Boolean): Map<String, Any> = linkedMapOf<String, Any>(
     "simple" to GoldenSimple(
         "simple", "a", 1, 2L, 3.5, 4.25f, true, null, GoldenColor.GREEN, listOf("x", "y"), setOf(1, 2)

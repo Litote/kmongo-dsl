@@ -109,6 +109,7 @@ public val kmongoSerializationModule: SerializersModule get() = KMongoSerializat
  */
 internal object KMongoSerializationRepository {
 
+    @Suppress("DEPRECATION_ERROR") // kotlinx.datetime.Instant is still supported
     private val serializersMap: Map<KClass<*>, KSerializer<*>> = mapOf(
         ObjectId::class to ObjectIdSerializer,
         BigDecimal::class to BigDecimalSerializer,
