@@ -134,9 +134,10 @@ internal object KMongoSerializationRepository {
         Pattern::class to PatternSerializer,
         Regex::class to RegexSerializer,
         UUID::class to UUIDSerializer
-    ) + KotlinxDatetimeLoader.loadKotlinxDateTime({
+    ) + KotlinxDatetimeLoader.loadKotlinxInstant({
+        mapOf(KTXInstant::class to KTXInstantSerializer)
+    }, { mapOf() }) + KotlinxDatetimeLoader.loadKotlinxDateTime({
         mapOf(
-            KTXInstant::class to KTXInstantSerializer,
             KTXLocalDate::class to KTXLocalDateSerializer,
             KTXLocalDateTime::class to KTXLocalDateTimeSerializer,
             KTXLocalTime::class to KTXLocalTimeSerializer

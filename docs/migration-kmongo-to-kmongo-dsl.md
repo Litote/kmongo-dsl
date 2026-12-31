@@ -332,6 +332,24 @@ The BSON format is kept compatible with the deprecated KMongo (same class discri
 `@BsonId`, `@BsonProperty`... annotations are still ignored by the kotlinx.serialization mapping
 (they are often present for a Jackson mapping): use `@SerialName("_id")` or `@MongoId`.
 
+#### kotlinx-datetime local dates stored as ISO strings
+
+The `LocalDate`, `LocalDateTime` and `LocalTime` classes of kotlinx-datetime are stored as BSON dates.
+The previous versions stored them as ISO strings (`"2020-09-14"`) with the kotlinx-datetime 0.7+ artifacts
+that do not have the `-0.6.x-compat` version suffix. These strings are still read, but the queries now use dates:
+they do not match the documents that contain strings.
+
+To keep the ISO strings (documents and queries), register the kotlinx-datetime serializers at startup,
+before using KMongo DSL:
+
+```kotlin
+import org.litote.kmongo.serialization.registerSerializer
+
+registerSerializer(LocalDate.serializer())
+registerSerializer(LocalDateTime.serializer())
+registerSerializer(LocalTime.serializer())
+```
+
 ### "Native" mapping (`kmongo-native-mapping`)
 
 Not supported. Use the kotlinx.serialization mapping, the Jackson mapping, or the official driver

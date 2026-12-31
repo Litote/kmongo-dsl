@@ -264,9 +264,11 @@ internal class ExtendedJsonModule : SimpleModule() {
         addSerializer(LocalTime::class.java, LocalTimeExtendedJsonSerializer)
         addSerializer(OffsetTime::class.java, OffsetTimeExtendedJsonSerializer)
 
-        KotlinxDatetimeLoader.loadKotlinxDateTime({
+        KotlinxDatetimeLoader.loadKotlinxInstant({
             @Suppress("DEPRECATION_ERROR") // kotlinx.datetime.Instant is still supported
             addSerializer(KTXInstant::class.java, KTXInstantExtendedJsonSerializer)
+        }, {})
+        KotlinxDatetimeLoader.loadKotlinxDateTime({
             addSerializer(KTXLocalDate::class.java, KTXLocalDateExtendedJsonSerializer)
             addSerializer(KTXLocalDateTime::class.java, KTXLocalDateTimeExtendedJsonSerializer)
             addSerializer(KTXLocalTime::class.java, KTXLocalTimeExtendedJsonSerializer)

@@ -227,7 +227,8 @@ KMongo DSL provides built-in support for these "Date" classes:
 - java.time.OffsetTime
 - java.time.Instant
 - java.time.ZoneId
-- the kotlinx-datetime classes (`kotlinx.datetime.Instant`, `LocalDate`, `LocalDateTime`...), if kotlinx-datetime is in the classpath
+- kotlinx.datetime.LocalDateTime, kotlinx.datetime.LocalDate and kotlinx.datetime.LocalTime, if kotlinx-datetime is in the classpath
+- kotlinx.datetime.Instant, with the kotlinx-datetime versions that contain this class (up to 0.6, or with the `-0.6.x-compat` suffix)
 
 Dates are always stored in Mongo in UTC. For `Calendar`, `ZonedDateTime`, `OffsetDateTime` and `OffsetTime`,
 whatever is the timezone of the saved date, you will get a UTC date when loading the date from Mongo.

@@ -671,15 +671,17 @@ internal class BsonModule(uuidRepresentation: UuidRepresentation? = null) : Simp
 
         addSerializer(KProperty::class.java, KPropertySerializer)
 
-        KotlinxDatetimeLoader.loadKotlinxDateTime({
+        KotlinxDatetimeLoader.loadKotlinxInstant({
             @Suppress("DEPRECATION_ERROR") // kotlinx.datetime.Instant is still supported
             addSerializer(KTXInstant::class.java, KTXInstantBsonSerializer)
+            @Suppress("DEPRECATION_ERROR") // kotlinx.datetime.Instant is still supported
+            addDeserializer(KTXInstant::class.java, KTXInstantBsonDeserializer)
+        }, {})
+        KotlinxDatetimeLoader.loadKotlinxDateTime({
             addSerializer(KTXLocalDate::class.java, KTXLocalDateBsonSerializer)
             addSerializer(KTXLocalDateTime::class.java, KTXLocalDateTimeBsonSerializer)
             addSerializer(KTXLocalTime::class.java, KTXLocalTimeBsonSerializer)
 
-            @Suppress("DEPRECATION_ERROR") // kotlinx.datetime.Instant is still supported
-            addDeserializer(KTXInstant::class.java, KTXInstantBsonDeserializer)
             addDeserializer(KTXLocalDate::class.java, KTXLocalDateBsonDeserializer)
             addDeserializer(KTXLocalDateTime::class.java, KTXLocalDateTimeBsonDeserializer)
             addDeserializer(KTXLocalTime::class.java, KTXLocalTimeBsonDeserializer)
